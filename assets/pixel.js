@@ -23,11 +23,7 @@
 
   html{background:#c7ccd6!important;font-family:var(--lg-font)!important;max-width:100%!important;overflow-x:clip!important}
   body{
-    background:
-      radial-gradient(900px 620px at 16% 12%,rgba(255,255,255,.52),transparent 62%),
-      radial-gradient(860px 600px at 84% 72%,rgba(30,36,48,.14),transparent 64%),
-      linear-gradient(160deg,#d3d7e0 0%,#c5cbd6 50%,#bac1ce 100%)!important;
-    background-attachment:fixed!important;
+    background:linear-gradient(180deg,#d3d7e0 0%,#c5cbd6 55%,#bcc3cf 100%)!important;
     color:var(--lg-text)!important;
     font-family:var(--lg-font)!important;
     -webkit-font-smoothing:antialiased!important;
@@ -305,8 +301,20 @@
   .text-link:hover{color:#0b0c10!important}
   .toast{border-radius:999px!important;border:1.5px solid rgba(255,255,255,.3)!important;background:#0b0c10!important;color:#ffffff!important;box-shadow:0 14px 34px rgba(10,14,24,.24)!important}
 
-  /* ===== Cross-Device Responsive ===== */
-  @media(max-width:960px){.studio{grid-template-columns:1fr!important}}
+  .home-tool-card{content-visibility:auto;contain-intrinsic-size:240px}
+  /* ===== Cross-Device Responsive + Zero-Lag Mobile Scroll ===== */
+  @media(max-width:960px),(hover:none){
+    .studio{grid-template-columns:1fr!important}
+    .nav,.home-universal,.download-card,.panel,.media-inspect-card,.guide-demo-dialog,.guide-demo-backdrop{
+      backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    }
+    .nav,.home-universal,.download-card,.panel,.media-inspect-card,.home-tool-card,.home-info-strip,.universal-platform,.upload-guide-step{
+      background:linear-gradient(155deg,rgba(255,255,255,.84) 0%,rgba(242,244,248,.72) 100%)!important;
+      box-shadow:0 6px 16px rgba(15,20,32,.08),inset 0 1.5px 0 rgba(255,255,255,.95)!important;
+    }
+    .btn{box-shadow:0 4px 12px rgba(15,20,32,.08),inset 0 1px 0 rgba(255,255,255,.9)!important}
+    .btn.primary,#open-tiktok-studio{box-shadow:0 6px 16px rgba(10,14,24,.18)!important}
+  }
   @media(max-width:700px){
     .shell{width:min(calc(100% - 24px),1160px)!important}
     .nav{height:58px!important;margin-top:12px!important;padding:0 10px 0 14px!important}
