@@ -569,7 +569,7 @@
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 60000);
 
-        const resp = await fetch('https://enhanced-video-production.up.railway.app/api/photo/upscale', {
+        const resp = await fetch('https://rvl-api-production.up.railway.app/api/photo/upscale', {
           method: 'POST',
           body: formData,
           signal: controller.signal,

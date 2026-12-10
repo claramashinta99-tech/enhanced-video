@@ -2,7 +2,7 @@
   if(window.__rvlRailwayBridge)return;
   window.__rvlRailwayBridge=true;
   const RENDER='https://rvl-api.onrender.com';
-  const RAILWAY='https://enhanced-video-production.up.railway.app';
+  const RAILWAY='https://rvl-api-production.up.railway.app';
   const platform=()=>document.body?.dataset?.platform||'';
   const rewrite=value=>{
     try{

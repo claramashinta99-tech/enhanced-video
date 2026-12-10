@@ -4,7 +4,7 @@
   if(!input||!inspectBtn||!card||!statusEl||!quality||!downloadBtn)return;
 
   const platform=document.body.dataset.platform||'youtube';
-  const RVL_API=platform==='youtube'?'https://enhanced-video-production.up.railway.app':'https://rvl-api.onrender.com';
+  const RVL_API=platform==='youtube'?'https://rvl-api-production.up.railway.app':'https://rvl-api.onrender.com';
   let current=null,inspectRun=0,inspectController=null,downloadRun=0;
 
   if(!document.querySelector('#rvl-downloader-style')){

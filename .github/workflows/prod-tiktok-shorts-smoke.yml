@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      RAILWAY: https://enhanced-video-production.up.railway.app
+      RAILWAY: https://rvl-api-production.up.railway.app
       TIKTOK_URL: https://www.tiktok.com/@azzorml13/video/7682277583664336136?is_from_webapp=1&sender_device=pc
     steps:
       - name: Install ffprobe

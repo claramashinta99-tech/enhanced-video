@@ -1,5 +1,5 @@
 (()=>{
-  const API='https://enhanced-video-production.up.railway.app';
+  const API='https://rvl-api-production.up.railway.app';
   const $=s=>document.querySelector(s);
   const input=$('#media-url'),inspectBtn=$('#inspect-btn'),card=$('#media-card'),status=$('#download-status'),thumb=$('#media-thumb'),title=$('#media-title'),meta=$('#media-meta'),mode=$('#audio-mode'),downloadBtn=$('#download-btn');
   if(!input||!inspectBtn||!card||!status||!mode||!downloadBtn)return;

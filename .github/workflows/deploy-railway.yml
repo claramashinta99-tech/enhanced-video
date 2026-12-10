@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      API: https://enhanced-video-production.up.railway.app
+      API: https://rvl-api-production.up.railway.app
       TIKTOK_URL: https://www.tiktok.com/@bukanpidel1/video/7669610923919363349
     steps:
       - name: Verify deployed backend version

@@ -3,7 +3,7 @@
   const input=qs('#media-url'),inspectBtn=qs('#inspect-btn'),card=qs('#media-card'),statusEl=qs('#download-status'),thumb=qs('#media-thumb'),titleEl=qs('#media-title'),metaEl=qs('#media-meta'),quality=qs('#quality'),downloadBtn=qs('#download-btn');
   if(!input||!inspectBtn||!card||!statusEl||!quality||!downloadBtn)return;
 
-  const API='https://enhanced-video-production.up.railway.app';
+  const API='https://rvl-api-production.up.railway.app';
   const platform=document.body.dataset.platform||'facebook';
   const LABEL={facebook:'Facebook',instagram:'Instagram',x:'X'}[platform]||'Social';
   let current=null,inspectRun=0,inspectController=null,downloadRun=0;
