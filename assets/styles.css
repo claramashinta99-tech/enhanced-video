@@ -1,6 +1,6 @@
 :root{
-  --bg:#f5f5f7;--surface:rgba(255,255,255,.72);--surface-2:rgba(255,255,255,.86);--surface-3:rgba(255,255,255,.94);
-  --line:rgba(0,0,0,.09);--line-strong:rgba(0,0,0,.22);--text:#09090b;--muted:#52525b;--soft:#71717a;
+  --bg:#c7ccd6;--surface:rgba(255,255,255,.42);--surface-2:rgba(255,255,255,.58);--surface-3:rgba(255,255,255,.74);
+  --line:rgba(255,255,255,.72);--line-strong:rgba(255,255,255,.95);--text:#09090b;--muted:#3f3f46;--soft:#52525b;
   --accent:#09090b;--success:#18181b;--danger:#dc2626;--radius:26px;--radius-sm:16px;--max:1160px;
   --font-iphone:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","SF Pro Rounded","Helvetica Neue",system-ui,sans-serif;
 }
