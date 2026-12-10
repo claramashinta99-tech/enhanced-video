@@ -14,7 +14,7 @@
     --lg-border-hi:rgba(255,255,255,.96);
     --lg-bevel:inset 0 2px 1px rgba(255,255,255,.94),inset 0 -2px 4px rgba(15,20,32,.08),inset 1.5px 0 1px rgba(255,255,255,.68),inset -1px 0 2px rgba(15,20,32,.05);
     --lg-shadow:0 22px 54px rgba(15,20,32,.15),0 4px 14px rgba(15,20,32,.07);
-    --lg-blur:blur(26px) saturate(165%) brightness(1.03);
+    --lg-blur:blur(20px) saturate(155%) brightness(1.03);
     --lg-text:#0b0c10;
     --lg-muted:#3f434e;
     --lg-soft:#5b606e;
@@ -199,10 +199,9 @@
     border:1.5px solid rgba(255,255,255,.78)!important;
     background:var(--lg-glass-pill)!important;
     color:#0b0c10!important;
-    box-shadow:0 10px 26px rgba(15,20,32,.10),var(--lg-bevel)!important;
-    backdrop-filter:blur(22px) saturate(160%)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important;
+    box-shadow:0 8px 22px rgba(15,20,32,.10),var(--lg-bevel)!important;
     font-weight:600!important;letter-spacing:-.01em!important;
-    transition:transform .24s var(--lg-ease),background .2s ease,border-color .2s ease,box-shadow .24s ease!important;
+    transition:transform .22s var(--lg-ease),background .2s ease,border-color .2s ease,box-shadow .22s ease!important;
   }
   .btn:hover{
     transform:translateY(-2px)!important;
@@ -222,14 +221,21 @@
     box-shadow:0 18px 38px rgba(10,14,24,.34),inset 0 1.5px 0 rgba(255,255,255,.32)!important;
   }
 
-  /* ===== UNIVERSAL THICK LIQUID GLASS SURFACES (ALL 10 TOOLS) ===== */
-  .home-universal,.home-tool-card,.home-info-strip,.download-card,.panel,.feature,.spec,.mode,.file-meta,.dropzone,.result,.carousel-card,
-  .universal-platform,.media-inspect-card,.media-file-line,.media-meta-box,.carousel-item,.upload-guide-step,.guide-demo-dialog{
+  /* ===== TOP-LEVEL THICK LIQUID GLASS SURFACES (GPU-safe: blur only on outer shell) ===== */
+  .home-universal,.home-tool-card,.home-info-strip,.download-card,.panel,.media-inspect-card,.universal-platform,.guide-demo-dialog{
     border-radius:24px!important;
     border:1.5px solid var(--lg-border)!important;
     background:var(--lg-glass-bg)!important;
     backdrop-filter:var(--lg-blur)!important;-webkit-backdrop-filter:var(--lg-blur)!important;
     box-shadow:var(--lg-shadow),var(--lg-bevel)!important;
+    color:#0b0c10!important;
+  }
+  /* ===== NESTED GLASS CARDS (no nested backdrop-filter to prevent GPU freeze) ===== */
+  .feature,.spec,.mode,.file-meta,.dropzone,.result,.carousel-card,.media-file-line,.media-meta-box,.carousel-item,.upload-guide-step{
+    border-radius:20px!important;
+    border:1.5px solid rgba(255,255,255,.78)!important;
+    background:linear-gradient(155deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.36) 100%)!important;
+    box-shadow:0 10px 26px rgba(15,20,32,.08),var(--lg-bevel)!important;
     color:#0b0c10!important;
   }
   .home-tool-card,.home-universal,.download-card,.media-inspect-card{
@@ -312,8 +318,7 @@
   /* ===== Media Inspector (Full Liquid Glass) ===== */
   .media-drop{
     border-radius:20px!important;border:1.5px dashed rgba(15,20,32,.26)!important;
-    background:rgba(255,255,255,.36)!important;color:#0b0c10!important;
-    backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+    background:rgba(255,255,255,.46)!important;color:#0b0c10!important;
     transition:.22s var(--lg-ease)!important;
   }
   .media-drop:hover,.media-drop.drag{border-color:#0b0c10!important;background:rgba(255,255,255,.68)!important}
@@ -350,11 +355,10 @@
   /* ===== Inputs, Selects & Media Cards ===== */
   .download-input,.quality-select,.audio-mode,input,select{
     border-radius:16px!important;
-    border:1.5px solid rgba(255,255,255,.78)!important;
-    background:rgba(255,255,255,.62)!important;
+    border:1.5px solid rgba(255,255,255,.82)!important;
+    background:rgba(255,255,255,.72)!important;
     color:#0b0c10!important;
     box-shadow:inset 0 2px 5px rgba(15,20,32,.07),0 1px 0 rgba(255,255,255,.9)!important;
-    backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
     transition:border-color .2s ease,box-shadow .2s ease,background .2s ease!important;
   }
   .download-input::placeholder,input::placeholder{color:#6b7280!important}
@@ -478,20 +482,29 @@
   }
   `;
 
+  let headObs=null,inStyleSync=false;
   function stripOldTheme(){
     const old=document.querySelector('#rvl-modern-ui');
     if(old)old.remove();
   }
   function keepStyleOnTop(){
-    stripOldTheme();
-    let style=document.querySelector('#rvl-grey-glass-style');
-    if(!style){
-      style=document.createElement('style');
-      style.id='rvl-grey-glass-style';
-      style.textContent=CSS;
-      document.head.appendChild(style);
-    }else if(document.head.lastElementChild!==style){
-      document.head.appendChild(style);
+    if(inStyleSync)return;
+    inStyleSync=true;
+    try{
+      if(headObs)headObs.disconnect();
+      stripOldTheme();
+      let style=document.querySelector('#rvl-grey-glass-style');
+      if(!style){
+        style=document.createElement('style');
+        style.id='rvl-grey-glass-style';
+        style.textContent=CSS;
+        document.head.appendChild(style);
+      }else if(document.head.lastElementChild!==style){
+        document.head.appendChild(style);
+      }
+    }finally{
+      if(headObs)headObs.observe(document.head,{childList:true});
+      inStyleSync=false;
     }
   }
 
@@ -515,10 +528,10 @@
     const pointer={x:.5,y:.4,tx:.5,ty:.4,active:false,energy:0};
 
     function resize(){
-      dpr=Math.min(window.devicePixelRatio||1,1.75);
+      dpr=1;
       w=window.innerWidth;h=window.innerHeight;
-      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0);
+      canvas.width=w;canvas.height=h;
+      ctx.setTransform(1,0,0,1,0,0);
     }
     resize();
     window.addEventListener('resize',resize,{passive:true});
@@ -534,9 +547,12 @@
       if(e.touches && e.touches[0]) onMove(e.touches[0].clientX,e.touches[0].clientY);
     },{passive:true});
 
-    let t=0,raf=0;
-    function draw(){
-      t+=0.0085;
+    let t=0,raf=0,lastFrame=0;
+    function draw(now=0){
+      if(!reduce && !document.hidden) raf=requestAnimationFrame(draw);
+      if(now && now-lastFrame<33)return;
+      lastFrame=now;
+      t+=0.014;
       pointer.x+=(pointer.tx-pointer.x)*0.06;
       pointer.y+=(pointer.ty-pointer.y)*0.06;
       pointer.energy*=0.96;
@@ -607,8 +623,6 @@
         ctx.lineWidth=r%2===0?1.8:1.35;
         ctx.stroke();
       }
-
-      if(!reduce && !document.hidden) raf=requestAnimationFrame(draw);
     }
 
     draw();
@@ -698,9 +712,12 @@
   }
 
   function install(){
+    headObs=new MutationObserver(()=>{
+      if(document.querySelector('#rvl-modern-ui') || document.head.lastElementChild?.id!=='rvl-grey-glass-style'){
+        keepStyleOnTop();
+      }
+    });
     keepStyleOnTop();
-    // Always keep our Liquid Glass stylesheet LAST in <head> even after dynamic route scripts inject their styles!
-    new MutationObserver(()=>keepStyleOnTop()).observe(document.head,{childList:true});
     document.addEventListener('DOMContentLoaded',()=>setTimeout(keepStyleOnTop,0),{once:true});
     window.addEventListener('load',keepStyleOnTop,{once:true});
     installInteractiveCanvas();
@@ -722,11 +739,16 @@
       }catch{}
     },true);
 
+    let bodyTimer=null;
     const observer=new MutationObserver(()=>{
-      decorateProgress();
-      syncBusyStatus();
+      if(bodyTimer)return;
+      bodyTimer=setTimeout(()=>{
+        bodyTimer=null;
+        decorateProgress();
+        syncBusyStatus();
+      },120);
     });
-    observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+    observer.observe(document.body,{childList:true,subtree:true});
 
     window.addEventListener('rvl:route',()=>{
       finishRouteBar();
