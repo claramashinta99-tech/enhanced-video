@@ -23,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Voice Cinema Modal Elements
   const voiceCinemaModal = document.getElementById('voiceCinemaModal');
   const btnCloseVoiceModal = document.getElementById('btnCloseVoiceModal');
-  const btnOpenVoiceModal = document.getElementById('btnOpenVoiceModal');
   const btnToggleVoicePlayback = document.getElementById('btnToggleVoicePlayback');
   const voiceToggleIcon = document.getElementById('voiceToggleIcon');
   const voiceAudio = document.getElementById('voiceAudio');
@@ -35,11 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const voiceCurrentTime = document.getElementById('voiceCurrentTime');
   const voiceDurationTime = document.getElementById('voiceDurationTime');
 
-  // Cake & Interactive Elements
-  const cakeBox = document.getElementById('interactiveCake');
-  const cakeStatus = document.getElementById('cakeStatus');
-  const btnBurstLove = document.getElementById('btnBurstLove');
-  const loveCounterText = document.getElementById('loveCounter');
+  // Elemen halaman utama baru ada setelah isinya didekripsi (lihat bindCelebration)
+  let btnOpenVoiceModal, cakeBox, cakeStatus, btnBurstLove, loveCounterText;
 
   // Lightbox
   const photoLightbox = document.getElementById('photoLightbox');
@@ -67,7 +63,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Persistent Peluk & Cium Count (Requirement 9)
   const STORAGE_KEY = 'mylove_elnitha_peluk_cium';
   let loveCount = parseInt(localStorage.getItem(STORAGE_KEY), 10) || 0;
-  loveCounterText.textContent = `${loveCount} Peluk & Cium Terkirim! 💕`;
 
   // ==========================================
   // Web Audio Synth Sound FX (Zero Lag & Lightweight)
@@ -231,14 +226,82 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Strict Password Validation: holysmol8
-  loginForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const entered = passwordInput.value.trim().toLowerCase();
+  // ==========================================
+  // Buka kunci: password dipakai sebagai kunci dekripsi, tidak disimpan di kode
+  // ==========================================
+  const KDF_SALT = 'DgWXwJhD0yv0zsHX2qE5Jg==';
+  const KDF_ITERATIONS = 600000;
+  const btnUnlock = document.getElementById('btnUnlock');
+  const wrongPasswordHtml = loginErrorMessage.innerHTML;
+  let unlocking = false;
+  let unlocked = false;
 
-    if (entered !== 'holysmol8') {
-      triggerCatFalling();
+  async function deriveKey(password) {
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    const salt = Uint8Array.from(atob(KDF_SALT), c => c.charCodeAt(0));
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: KDF_ITERATIONS },
+      material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+    );
+  }
+
+  async function fetchSecret(name) {
+    const res = await fetch(`./assets/secret/${name}.bin`, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`Gagal memuat ${name}`);
+    return new Uint8Array(await res.arrayBuffer());
+  }
+
+  // File = 12 byte IV + ciphertext. Gagal (OperationError) kalau password salah.
+  function decrypt(key, data) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12));
+  }
+
+  async function unlockContent(password) {
+    const names = ['content', 'foto1', 'foto2', 'foto3', 'voice'];
+    const files = await Promise.all(names.map(fetchSecret));
+    const key = await deriveKey(password);
+    const [content, foto1, foto2, foto3, voice] = await Promise.all(files.map(f => decrypt(key, f)));
+
+    stageCelebration.innerHTML = new TextDecoder().decode(content);
+    Object.entries({ foto1, foto2, foto3 }).forEach(([name, bytes]) => {
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+      const card = stageCelebration.querySelector(`[data-photo="${name}"]`);
+      card.setAttribute('data-src', url);
+      card.querySelector('img').src = url;
+    });
+    voiceAudio.src = URL.createObjectURL(new Blob([voice], { type: 'audio/mp4' }));
+    bindCelebration();
+  }
+
+  function showLoadError(message) {
+    loginErrorMessage.textContent = message;
+    loginErrorMessage.style.display = 'block';
+  }
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (unlocking || unlocked) return;
+    const entered = passwordInput.value.trim().toLowerCase();
+    loginErrorMessage.style.display = 'none';
+    loginErrorMessage.innerHTML = wrongPasswordHtml;
+
+    if (!window.crypto || !window.crypto.subtle) {
+      showLoadError('Buka halaman ini lewat https:// ya sayang 💕');
       return;
+    }
+
+    unlocking = true;
+    btnUnlock.disabled = true;
+    try {
+      await unlockContent(entered);
+      unlocked = true;
+    } catch (err) {
+      if (err && err.name === 'OperationError') triggerCatFalling();
+      else showLoadError('Koneksinya lagi bermasalah sayang, coba sekali lagi ya 🥺');
+      return;
+    } finally {
+      unlocking = false;
+      btnUnlock.disabled = false;
     }
 
     // Success!
@@ -285,10 +348,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // Voice Cinema Modal (Fullscreen Blur, Sitting Cat, Exit X Button, Cat Kabur)
   // ==========================================
-  btnOpenVoiceModal.addEventListener('click', () => {
-    openVoiceModal();
-  });
-
   btnCloseVoiceModal.addEventListener('click', () => {
     closeVoiceModal();
   });
@@ -396,85 +455,98 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // Festive Candle Blowing
+  // Listener halaman utama (dipasang setelah isi didekripsi)
   // ==========================================
-  cakeBox.addEventListener('click', () => {
-    if (candlesBlown) return;
-    candlesBlown = true;
-
-    // Sembunyikan tombol "Ketuk Di Sini Untuk Meniup Lilin" ketika ditiup
-    const cakeBtn = document.getElementById('cakeBtn') || cakeBox.querySelector('.cake-btn');
-    if (cakeBtn) {
-      cakeBtn.style.display = 'none';
-    }
-
-    document.querySelectorAll('.candle').forEach(c => c.classList.add('blown'));
-    playFestiveFanfare();
-
-    if (typeof confetti === 'function') {
-      confetti({
-        particleCount: 80,
-        angle: 60,
-        spread: 60,
-        origin: { x: 0, y: 0.7 },
-        colors: ['#ff4d88', '#ffccd9', '#ffffff', '#ffd700']
-      });
-      confetti({
-        particleCount: 80,
-        angle: 120,
-        spread: 60,
-        origin: { x: 1, y: 0.7 },
-        colors: ['#ff4d88', '#ffccd9', '#ffffff', '#ffd700']
-      });
-      setTimeout(() => {
-        confetti({
-          particleCount: 100,
-          spread: 100,
-          origin: { y: 0.55 },
-          colors: ['#ff2a70', '#ff85a2', '#ffffff', '#ffd166', '#ff007f']
-        });
-      }, 300);
-    }
-
-    cakeStatus.innerHTML = `
-      <div class="cake-status-box blown-state">
-        <div class="status-title">🎉 Lilin sudah tertiup & harapanmu terkirim ke langit!</div>
-        <div class="status-desc">Semoga semua impian & kebahagiaan selalu menyertai Elnitha sayang! Amin 💖🎂✨</div>
-      </div>
-    `;
-  });
-
-  // ==========================================
-  // Persistent Peluk & Cium Counter
-  // ==========================================
-  btnBurstLove.addEventListener('click', (e) => {
-    loveCount += 1;
-    localStorage.setItem(STORAGE_KEY, loveCount);
+  function bindCelebration() {
+    btnOpenVoiceModal = document.getElementById('btnOpenVoiceModal');
+    cakeBox = document.getElementById('interactiveCake');
+    cakeStatus = document.getElementById('cakeStatus');
+    btnBurstLove = document.getElementById('btnBurstLove');
+    loveCounterText = document.getElementById('loveCounter');
     loveCounterText.textContent = `${loveCount} Peluk & Cium Terkirim! 💕`;
-    playPopSound();
+    btnOpenVoiceModal.addEventListener('click', openVoiceModal);
 
-    const rect = btnBurstLove.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top;
+    // ==========================================
+    // Festive Candle Blowing
+    // ==========================================
+    cakeBox.addEventListener('click', () => {
+      if (candlesBlown) return;
+      candlesBlown = true;
 
-    for (let i = 0; i < 5; i++) {
-      createFloatingHeart(x + (Math.random() - 0.5) * 60, y + (Math.random() - 0.5) * 30);
-    }
-  });
+      // Sembunyikan tombol "Ketuk Di Sini Untuk Meniup Lilin" ketika ditiup
+      const cakeBtn = document.getElementById('cakeBtn') || cakeBox.querySelector('.cake-btn');
+      if (cakeBtn) {
+        cakeBtn.style.display = 'none';
+      }
 
-  // ==========================================
-  // Photo Lightbox Preview
-  // ==========================================
-  document.querySelectorAll('.polaroid-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const src = card.getAttribute('data-src');
-      if (src) {
-        lightboxImg.src = src;
-        photoLightbox.classList.add('active');
-        playPopSound();
+      document.querySelectorAll('.candle').forEach(c => c.classList.add('blown'));
+      playFestiveFanfare();
+
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 80,
+          angle: 60,
+          spread: 60,
+          origin: { x: 0, y: 0.7 },
+          colors: ['#ff4d88', '#ffccd9', '#ffffff', '#ffd700']
+        });
+        confetti({
+          particleCount: 80,
+          angle: 120,
+          spread: 60,
+          origin: { x: 1, y: 0.7 },
+          colors: ['#ff4d88', '#ffccd9', '#ffffff', '#ffd700']
+        });
+        setTimeout(() => {
+          confetti({
+            particleCount: 100,
+            spread: 100,
+            origin: { y: 0.55 },
+            colors: ['#ff2a70', '#ff85a2', '#ffffff', '#ffd166', '#ff007f']
+          });
+        }, 300);
+      }
+
+      cakeStatus.innerHTML = `
+        <div class="cake-status-box blown-state">
+          <div class="status-title">🎉 Lilin sudah tertiup & harapanmu terkirim ke langit!</div>
+          <div class="status-desc">Semoga semua impian & kebahagiaan selalu menyertai Elnitha sayang! Amin 💖🎂✨</div>
+        </div>
+      `;
+    });
+
+    // ==========================================
+    // Persistent Peluk & Cium Counter
+    // ==========================================
+    btnBurstLove.addEventListener('click', (e) => {
+      loveCount += 1;
+      localStorage.setItem(STORAGE_KEY, loveCount);
+      loveCounterText.textContent = `${loveCount} Peluk & Cium Terkirim! 💕`;
+      playPopSound();
+
+      const rect = btnBurstLove.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top;
+
+      for (let i = 0; i < 5; i++) {
+        createFloatingHeart(x + (Math.random() - 0.5) * 60, y + (Math.random() - 0.5) * 30);
       }
     });
-  });
+
+    // ==========================================
+    // Photo Lightbox Preview
+    // ==========================================
+    document.querySelectorAll('.polaroid-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const src = card.getAttribute('data-src');
+        if (src) {
+          lightboxImg.src = src;
+          photoLightbox.classList.add('active');
+          playPopSound();
+        }
+      });
+    });
+  }
 
   photoLightbox.addEventListener('click', () => {
     photoLightbox.classList.remove('active');

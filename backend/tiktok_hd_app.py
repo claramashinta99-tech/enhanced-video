@@ -403,6 +403,17 @@ def _probe_file(path):
         return {}
 
 
+def _has_audio(path):
+    try:
+        raw = subprocess.check_output([
+            'ffprobe', '-v', 'error', '-select_streams', 'a',
+            '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', str(path),
+        ], text=True, timeout=15)
+        return 'audio' in raw
+    except Exception:
+        return False
+
+
 def _download_direct(candidate, workdir, video_id, job_id=None):
     legacy.clear_workdir(workdir)
     target = Path(workdir) / f'TikTok [{video_id or "video"}]_hd.mp4'
@@ -429,6 +440,8 @@ def _download_direct(candidate, workdir, video_id, job_id=None):
                             continue
                         output.write(chunk)
                         total += len(chunk)
+                        if total > legacy.MAX_FILESIZE:
+                            raise RuntimeError('TikTok source HD melebihi batas ukuran')
                         if job_id:
                             progress = 15 + int(min(1.0, total / expected) * 70) if expected else min(84, 15 + total // (1024 * 1024))
                             legacy.job_update(job_id, state='working', progress=progress, stage='Mengambil source HD TikTok')
@@ -447,6 +460,8 @@ def _download_direct(candidate, workdir, video_id, job_id=None):
                     break
                 output.write(chunk)
                 total += len(chunk)
+                if total > legacy.MAX_FILESIZE:
+                    raise RuntimeError('TikTok source HD melebihi batas ukuran')
                 if job_id:
                     progress = 15 + int(min(1.0, total / expected) * 70) if expected else min(84, 15 + total // (1024 * 1024))
                     legacy.job_update(job_id, state='working', progress=progress, stage='Mengambil source HD TikTok')
@@ -456,6 +471,8 @@ def _download_direct(candidate, workdir, video_id, job_id=None):
     if job_id:
         legacy.job_update(job_id, state='working', progress=92, stage='Verifikasi source HD')
     probe = _probe_file(target)
+    if not probe.get('width') or not probe.get('height') or not _has_audio(target):
+        raise RuntimeError('TikTok source HD bukan video lengkap dengan audio')
     print(
         'tiktok source downloaded '
         f'id={video_id} bytes={target.stat().st_size} '

@@ -45,7 +45,7 @@ def _get_source_state(url,create=False):
  _purge_sources()
  with _mp3_source_lock:
   state=_mp3_sources.get(url)
-  if state or not create:return state,False
+  if not create or (state and state.get('state')!='error'):return state,False
   state={'state':'preparing','event':threading.Event(),'created':time.time(),'updated':time.time(),'source':None,'error':None,'strategy':None};_mp3_sources[url]=state;return state,True
 
 def _audio_source_from_info(info):
@@ -225,6 +225,7 @@ async def stream_fast_audio(token:str):
 async def create_mp3_job(body:legacy.DownloadBody):
  legacy.purge_jobs();url=legacy.validate_url(body.url)
  if not legacy.is_youtube(url):raise HTTPException(400,'Link harus dari YouTube.')
+ legacy.ensure_capacity(legacy._jobs,legacy._jobs_lock)
  job_id=uuid.uuid4().hex;workdir=tempfile.mkdtemp(prefix='rvl-mp3-')
  with legacy._jobs_lock:legacy._jobs[job_id]={'state':'queued','progress':0,'stage':'Antri','created':time.time(),'updated':time.time(),'workdir':workdir,'path':None,'filename':None,'error':None}
  asyncio.create_task(run_mp3_job(job_id,url));return {'job_id':job_id,'state':'queued'}

@@ -579,6 +579,7 @@ async def carousel_create_job(body: CarouselDownloadBody):
         if item_index < 1 or item_index > len(info.get('items') or []):
             raise HTTPException(400, 'Index item carousel tidak valid.')
 
+    social.legacy.ensure_capacity(_jobs, _jobs_lock)
     job_id = uuid.uuid4().hex
     workdir = tempfile.mkdtemp(prefix=f'rvl-carousel-{platform}-')
     now = time.time()

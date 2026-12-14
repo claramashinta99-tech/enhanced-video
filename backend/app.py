@@ -1,5 +1,6 @@
 import asyncio
 import copy
+import json
 import os
 import re
 import shutil
@@ -24,6 +25,38 @@ from yt_dlp.utils import DownloadError
 
 APP_VERSION='1.9.0'
 app=FastAPI(title='RVL Media API',version=APP_VERSION)
+RATE_LIMIT_PER_MIN=int(os.getenv('RATE_LIMIT_PER_MIN','40'))
+MAX_PENDING_JOBS=int(os.getenv('MAX_PENDING_JOBS','12'))
+DEBUG_ENDPOINTS=('/api/youtube/selftest','/api/youtube/nettest','/api/audio/debug','/api/audio/direct')
+
+class GuardMiddleware:
+    """Per-IP limit for requests that start work, and hides debug endpoints unless enabled."""
+    def __init__(self,app):
+        self.app=app;self.hits={}
+    async def __call__(self,scope,receive,send):
+        if scope['type']!='http':return await self.app(scope,receive,send)
+        path=scope.get('path','');method=scope.get('method','GET')
+        if path.startswith(DEBUG_ENDPOINTS) and os.getenv('ENABLE_DEBUG_ENDPOINTS')!='1':
+            return await self._reply(send,404,'Not Found')
+        if method=='POST' or path=='/api/download' and method=='GET':
+            headers=dict(scope.get('headers') or [])
+            # Railway's edge overwrites X-Real-IP, so clients cannot forge it there.
+            ip=headers.get(b'x-real-ip',b'').decode('latin-1') or (scope.get('client') or ('unknown',0))[0]
+            now=time.monotonic()
+            if len(self.hits)>5000:self.hits={k:v for k,v in self.hits.items() if now-v[-1]<60}
+            recent=[t for t in self.hits.get(ip,[]) if now-t<60]
+            if len(recent)>=RATE_LIMIT_PER_MIN:
+                self.hits[ip]=recent
+                return await self._reply(send,429,'Terlalu banyak request. Coba lagi sebentar.')
+            recent.append(now);self.hits[ip]=recent
+        return await self.app(scope,receive,send)
+    async def _reply(self,send,status,detail):
+        body=json.dumps({'detail':detail}).encode()
+        await send({'type':'http.response.start','status':status,'headers':[(b'content-type',b'application/json'),(b'content-length',str(len(body)).encode())]})
+        await send({'type':'http.response.body','body':body})
+
+# Added before CORS so that CORS wraps it and 429 replies stay readable by the site.
+app.add_middleware(GuardMiddleware)
 origins=[x.strip() for x in os.getenv('WEB_ORIGINS','https://reyval.web.id,https://www.reyval.web.id,http://localhost:5500,http://127.0.0.1:5500').split(',') if x.strip()]
 app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=False,allow_methods=['GET','POST','OPTIONS'],allow_headers=['Content-Type'])
 ALLOWED_HOSTS={'youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be','tiktok.com','www.tiktok.com','m.tiktok.com','vm.tiktok.com','vt.tiktok.com'}
@@ -357,6 +390,10 @@ def remove_job(job_id):
         if job:workdir=job.get('workdir')
     if workdir:cleanup(workdir)
 
+def ensure_capacity(jobs,lock):
+    with lock:pending=sum(1 for j in jobs.values() if j.get('state') in {'queued','working'})
+    if pending>=MAX_PENDING_JOBS:raise HTTPException(429,'Server lagi penuh. Coba lagi sebentar.')
+
 async def run_job(job_id,url,quality):
     with _jobs_lock:
         job=_jobs.get(job_id);workdir=job.get('workdir') if job else None
@@ -387,6 +424,7 @@ async def media_info(body:URLBody):
 async def create_download_job(body:DownloadBody):
     purge_jobs();url=validate_url(body.url);quality=body.quality.lower().strip()
     if quality not in {'best','2160','1440','1080','720','audio'}:raise HTTPException(400,'Pilihan kualitas tidak valid.')
+    ensure_capacity(_jobs,_jobs_lock)
     job_id=uuid.uuid4().hex;workdir=tempfile.mkdtemp(prefix='rvl-job-');now=time.time()
     with _jobs_lock:_jobs[job_id]={'id':job_id,'state':'queued','progress':2,'stage':'Antrean','url':url,'quality':quality,'workdir':workdir,'path':None,'filename':None,'error':None,'created':now,'updated':now}
     asyncio.create_task(run_job(job_id,url,quality));return {'job_id':job_id,'state':'queued','progress':2}

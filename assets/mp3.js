@@ -46,7 +46,6 @@
       if(data.state==='ready'){
         setProgress(100,t('Sip, beres!','Done!'));
         const fileUrl=`${API}/api/jobs/${encodeURIComponent(job)}/file?_=${Date.now()}`;
-        frame.src=fileUrl;
         try{const a=document.createElement('a');a.href=fileUrl;if(data.filename)a.download=data.filename;a.rel='noopener noreferrer';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}catch{}
         downloadBtn.disabled=false;
         setTimeout(()=>{if(run===downloadRun)hideProgress()},1600);
@@ -63,12 +62,11 @@
         const r=await fetch(`${API}/api/audio/prepare`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:current.url}),cache:'no-store'});const data=await r.json().catch(()=>({}));if(run!==downloadRun)return;if(!r.ok||!data.token)throw new Error(data.detail||t('Audio gagal disiapkan.','Could not prepare audio.'));
         setProgress(100,t('Sip, mulai didownload…','Nice, download starting…'));
         const fileUrl=`${API}/api/audio/chunked/${encodeURIComponent(data.token)}?_=${Date.now()}`;
-        frame.src=fileUrl;
         try{const a=document.createElement('a');a.href=fileUrl;a.rel='noopener noreferrer';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}catch{}
         setTimeout(()=>{if(run===downloadRun)hideProgress()},1200);
       }else{
         setProgress(5,guessStage(5));
-        const r=await fetch(`${API}/api/jobs`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:current.url,quality:'audio'}),cache:'no-store'});const data=await r.json().catch(()=>({}));if(run!==downloadRun)return;if(!r.ok||!data.job_id)throw new Error(data.detail||t('Gagal memulai MP3.','Could not start MP3 processing.'));
+        const r=await fetch(`${API}/api/mp3/jobs`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:current.url,quality:'audio'}),cache:'no-store'});const data=await r.json().catch(()=>({}));if(run!==downloadRun)return;if(!r.ok||!data.job_id)throw new Error(data.detail||t('Gagal memulai MP3.','Could not start MP3 processing.'));
         await poll(data.job_id,run);
       }
     }catch(e){if(run===downloadRun){console.error(e);hideProgress();setStatus(e.message||t('Download gagal.','Download failed.'),'error')}}

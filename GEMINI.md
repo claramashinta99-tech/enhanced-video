@@ -7,7 +7,7 @@ Dokumen ini berisi riwayat lengkap percakapan, keputusan arsitektur, preferensi 
 ## 1. Identitas & Arsitektur Proyek
 - **Nama Brand / Web:** **RVL HD** (bukan CompressBase).
 - **Domain & Hosting:**
-  - **Frontend:** GitHub Pages (`enhanced-video.com` via `CNAME`).
+  - **Frontend:** GitHub Pages (`reyval.web.id` via `CNAME`).
   - **Backend:** Railway (dan Render backup).
   - **Repository:** `claramashinta99-tech/enhanced-video` (branch `main`).
 - **Fitur Utama:**
@@ -29,7 +29,7 @@ Dokumen ini berisi riwayat lengkap percakapan, keputusan arsitektur, preferensi 
    - User hanya bertugas melakukan renew / redeploy di dashboard Railway bila ada update backend.
 
 3. **PEMBERITAHUAN DEPLOY RAILWAY**
-   - Jika perubahan menyentuh file **backend** (`backend/app.py`, `backend/youtube_engine_app.py`, `backend/photo_enhance_app.py`, `backend/render_engine.py`, dll.) yang membutuhkan deploy ulang:
+   - Jika perubahan menyentuh file **backend** (`backend/app.py`, `backend/youtube_engine_app.py`, dll.) yang membutuhkan deploy ulang:
    - Cukup ingatkan user: *"Perubahan backend sudah otomatis di-commit & di-push ke GitHub. Silakan lakukan renew / redeploy di dashboard Railway."*
 
 4. **BRANDING & NAMING STANDARD (RVL HD)**
@@ -63,7 +63,7 @@ Dokumen ini berisi riwayat lengkap percakapan, keputusan arsitektur, preferensi 
   - Link YouTube lambat terdeteksi / loading terus-menerus.
   - Opsi download hanya muncul 360p, tidak muncul opsi HD / 4K.
   - Error: *"Gagal menyiapkan file YouTube. Pastikan link publik dan coba lagi"*.
-- **Solusi yang Diterapkan di `backend/youtube_engine_app.py` & `backend/render_engine.py`:**
+- **Solusi yang Diterapkan di `backend/youtube_engine_app.py`:**
   - Menghapus parameter `process=False` pada `ydl.extract_info()` agar semua format dan resolusi tinggi (1080p, 1440p, 4K) terekstraksi penuh.
   - Filter format storyboard (thumbnail preview) agar tidak terbaca sebagai format video playable.
   - Multi-client fallback strategy: `combined-public` (`mweb`, `android_vr`, `web_safari`, `default`, `web`), `mweb-pot-public`, `embedded-public`, `web-pot-public`.

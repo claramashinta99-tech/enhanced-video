@@ -99,7 +99,6 @@
       if(data.state==='ready'){
         setProgress(100,text('Selesai','Done'));
         const fileUrl=`${api}${base}/${encodeURIComponent(jobId)}/file?_=${Date.now()}`;
-        frame.src=fileUrl;
         try{const a=document.createElement('a');a.href=fileUrl;if(data.filename)a.download=data.filename;a.rel='noopener noreferrer';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}catch{}
         downloadBtn.disabled=false;quality.disabled=false;downloadBtn.textContent='Download';
         setTimeout(()=>{if(run===downloadRun)hideProgress()},2400);
@@ -115,7 +114,6 @@
       if(data.state==='ready'){
         setProgress(100,text('Selesai','Done'));
         const fileUrl=`${RAILWAY}/api/carousel/jobs/${encodeURIComponent(jobId)}/file?_=${Date.now()}`;
-        frame.src=fileUrl;
         try{const a=document.createElement('a');a.href=fileUrl;if(data.filename)a.download=data.filename;a.rel='noopener noreferrer';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}catch{}
         if(button){button.disabled=false;button.textContent=button===carouselAll?'Download All (.zip)':text('Download item','Download item')}
         setTimeout(()=>{if(run===downloadRun)hideProgress()},2400);

@@ -597,6 +597,7 @@ async def social_create_job(body: SocialDownloadBody):
             raise HTTPException(400, 'Pilihan kualitas tidak valid.') from exc
         if height < 100 or height > 4320:
             raise HTTPException(400, 'Pilihan kualitas tidak valid.')
+    legacy.ensure_capacity(_jobs, _jobs_lock)
     job_id = uuid.uuid4().hex
     workdir = tempfile.mkdtemp(prefix=f'rvl-{platform}-')
     now = time.time()

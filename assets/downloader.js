@@ -4,7 +4,7 @@
   if(!input||!inspectBtn||!card||!statusEl||!quality||!downloadBtn)return;
 
   const platform=document.body.dataset.platform||'youtube';
-  const RVL_API=platform==='youtube'?'https://rvl-api-production.up.railway.app':'https://rvl-api.onrender.com';
+  const RVL_API='https://rvl-api-production.up.railway.app';
   let current=null,inspectRun=0,inspectController=null,downloadRun=0;
 
   if(!document.querySelector('#rvl-downloader-style')){
@@ -63,7 +63,6 @@
       if(data.state==='ready'){
         setProgress(100,text('Selesai','Done'));
         const fileUrl=`${RVL_API}/api/jobs/${encodeURIComponent(jobId)}/file?_=${Date.now()}`;
-        frame.src=fileUrl;
         try{const a=document.createElement('a');a.href=fileUrl;if(data.filename)a.download=data.filename;a.rel='noopener noreferrer';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}catch{}
         downloadBtn.disabled=false;quality.disabled=false;downloadBtn.textContent='Download';
         setTimeout(()=>{if(run===downloadRun)hideProgress()},2600);

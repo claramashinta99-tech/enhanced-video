@@ -50,7 +50,7 @@
       <h3 class="voice-title">Pesan Suara Dari Hatiku 🎙️💕</h3>
       <p class="voice-sub">Hallo sayangkuuuu coba dengerin ini hehehe 💖</p>
 
-      <audio id="voiceAudio" src="./assets/myvoice.m4a" preload="auto"></audio>
+      <audio id="voiceAudio" preload="auto"></audio>
 
       <!-- Soundwave Visualizer -->
       <div class="voice-waveform" id="voiceWaveform">
@@ -203,183 +203,7 @@
        STAGE 3: MAIN BIRTHDAY SANCTUARY
        ========================================== -->
   <section class="screen hidden" id="stageCelebration">
-    <div class="sanctuary-container">
-      
-      <!-- Hero Birthday Header Card (Thematic Pink Style) -->
-      <div class="hero-card">
-        <div class="hero-badge">🌸 Special Birthday Celebration 🌸</div>
-        <h1 class="hero-title">Happy Birthday, My Prettiest Girl! 🎂✨</h1>
-        <div class="hero-romantic-text">You Make My World So Beautiful</div>
-        <p class="hero-subtitle">
-          Selamat bertambah usia untuk gadis paling menggemaskan dan paling spesial di dunia, Elnitha! Hari ini adalah hari kamu, nikmati setiap detik kebahagiaannya yaa sayang 💖
-        </p>
-
-        <!-- Cute Celebrating Cats -->
-        <div class="hero-cats-row">
-          <img src="./assets/both_excited.gif" class="celebrate-cat" alt="Excited Cat">
-          <img src="./assets/swing.gif" class="celebrate-cat" alt="Swing Cat">
-        </div>
-      </div>
-
-      <!-- ==========================================
-           INTERACTIVE BIRTHDAY CAKE SECTION (MAKE A WISH THEME)
-           ========================================== -->
-      <div class="cake-section">
-        <div class="section-label">✨ Make A Wish Moment ✨</div>
-        <h2 class="section-title">Tiup Lilin Ulang Tahunmu! 🎂</h2>
-        <p class="section-sub">Pejamkan matamu, buat satu permohonan tulus dari hatimu, lalu ketuk lilinnya untuk meniup! 🕯️✨</p>
-
-        <div class="cake-interactive-box" id="interactiveCake" title="Ketuk untuk meniup lilin!">
-          <!-- 3 Glowing Candles -->
-          <div class="candles-row">
-            <div class="candle">
-              <div class="candle-flame"></div>
-              <div class="candle-smoke">💨</div>
-            </div>
-            <div class="candle">
-              <div class="candle-flame"></div>
-              <div class="candle-smoke">💨</div>
-            </div>
-            <div class="candle">
-              <div class="candle-flame"></div>
-              <div class="candle-smoke">💨</div>
-            </div>
-          </div>
-
-          <!-- Cake Layers -->
-          <div class="cake-layers">
-            <div class="cake-top"></div>
-            <div class="cake-bottom"></div>
-            <div class="cake-plate"></div>
-          </div>
-
-          <button type="button" class="cake-btn" id="cakeBtn">🌬️ Ketuk Di Sini Untuk Meniup Lilin</button>
-        </div>
-
-        <div id="cakeStatus">
-          <div class="cake-status-box pre-blow">
-            🕯️ Lilin masih menyala, pejamkan mata dan ketuk untuk membuat permohonanmu sayang ✨
-          </div>
-        </div>
-      </div>
-
-      <!-- ==========================================
-           POLAROID PHOTO GALLERY (PHOTO ALBUM SCRAPBOOK THEME)
-           ========================================== -->
-      <div class="gallery-section">
-        <div class="section-label">Our Sweet Memories</div>
-        <h2 class="section-title">Galeri Kenangan Kita 📸</h2>
-        <p class="section-sub">Kumpulan momen manis bersama gadis paling menggemaskan (ketuk foto untuk memperbesar) 🌸</p>
-
-        <div class="polaroid-grid">
-          <!-- Polaroid 1 -->
-          <div class="polaroid-card" data-src="./assets/foto1.png">
-            <div class="washi-tape"></div>
-            <div class="polaroid-img-wrapper">
-              <img src="./assets/foto1.png" class="polaroid-img" alt="Foto Kenangan 1" loading="lazy">
-            </div>
-            <div class="polaroid-caption">Our Sweet Journey ✨</div>
-          </div>
-
-          <!-- Polaroid 2 -->
-          <div class="polaroid-card" data-src="./assets/foto2.png">
-            <div class="washi-tape"></div>
-            <div class="polaroid-img-wrapper">
-              <img src="./assets/foto2.png" class="polaroid-img" alt="Foto Kenangan 2" loading="lazy">
-            </div>
-            <div class="polaroid-caption">The Prettiest Smile 🌸</div>
-          </div>
-
-          <!-- Polaroid 3 -->
-          <div class="polaroid-card" data-src="./assets/foto3.png">
-            <div class="washi-tape"></div>
-            <div class="polaroid-img-wrapper">
-              <img src="./assets/foto3.png" class="polaroid-img" alt="Foto Kenangan 3" loading="lazy">
-            </div>
-            <div class="polaroid-caption">Forever With You 💕</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==========================================
-           LOVE LETTER SECTION (STATIONERY & BIBLE VERSES)
-           ========================================== -->
-      <div class="letter-section">
-        <div class="section-label" style="text-align: center;">Surat Cinta Spesial</div>
-        <h2 class="section-title" style="text-align: center; margin-bottom: 20px;">Sebuah Pesan Untukmu 💌</h2>
-
-        <div class="letter-paper">
-          <div class="letter-content" id="loveLetterBody">
-            Hai Sayangku Elnitha, Di hari ulang tahun sayang ini, aku cuma mau mengucapkan rasa bersyukur yang sangat luar biasa karena sayang sudah hadir di hidupku dan menjadi spark of my life. Kehadiran sayang, tawa sayang, dan senyum sayangku yg manis selalu berhasil membuat hariku menjadi lebih berwarna 💖<br><br>
-            Di usia sayang yang saat ini bertambah, sayang senantiasa diberikan kesehatan, kelapangan hati, kebahagiaan yang melimpah, dan semua impian-impian besar sayang tercapai satu-persatu. Ingat ya, sayang aku aka nselalu ada disini, disamping kamu, dan mendukung setiap langkah sayang.<br><br>
-            Selamat Ulang Tahun, My lovely person, My Petite Girl, I love you so much baby.. more than words can ever say!
-          </div>
-          <div class="letter-sign">
-            forever and always my Elnitha! 💖✨
-          </div>
-        </div>
-
-        <!-- REVISION 6: AYAT FIRMAN TUHAN -->
-        <div class="bible-verses-box">
-          <div class="bible-header">
-            <span>✝️</span>
-            <span>Ayat Firman Tuhan Untuk Sayang</span>
-            <span>🕊️</span>
-          </div>
-
-          <!-- Ayat 1 -->
-          <div class="verse-card">
-            <div class="verse-reference">
-              <span>📖</span> Pengkhotbah 3:11
-            </div>
-            <div class="verse-text">
-              "Ia membuat segala sesuatu indah tepat pada waktunya, bahkan menaruh kekekalan di dalam hati manusia."
-            </div>
-          </div>
-
-          <!-- Ayat 2 -->
-          <div class="verse-card">
-            <div class="verse-reference">
-              <span>📖</span> Amsal 16:3
-            </div>
-            <div class="verse-text">
-              "Serahkanlah segala perbuatan dan usahamu kepada Tuhan, maka segala rencanamu akan diteguhkan."
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==========================================
-           INTERACTIVE LOVE BURST (PERSISTENT COUNT)
-           ========================================== -->
-      <div class="love-burst-section">
-        <button type="button" class="btn-love-burst" id="btnBurstLove">
-          <span>Kirim Peluk & Cium ke Aku</span>
-          <span class="love-count-badge" id="loveCounter">0 Terkirim 💕</span>
-        </button>
-      </div>
-
-      <!-- ==========================================
-           VOICE NOTE CARD (PLACED AT THE VERY BOTTOM)
-           ========================================== -->
-      <div class="voice-bottom-card" id="voiceBottomCard">
-        <div class="section-label">A Special Voice For You</div>
-        <h2 class="section-title">Pesan Suara Dari Hatiku 🎙️💕</h2>
-        <p class="section-sub">Hallo sayangkuuuu coba dengerin ini hehehe 💖</p>
-        <button type="button" class="btn-play-voice-trigger" id="btnOpenVoiceModal">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-          </svg>
-          <span>Putar Pesan Suaraku 💕</span>
-        </button>
-      </div>
-
-      <!-- Footer Note -->
-      <footer style="text-align: center; margin-top: 40px; color: var(--text-muted); font-size: 12px; font-weight: 600;">
-        Crafted with endless love just for you • <span style="color: var(--primary-pink);">reyval.web.id/mylove</span> 💖
-      </footer>
-
-    </div>
+    <!-- Isi halaman ini terenkripsi (assets/secret/) dan baru dimuat setelah password benar -->
   </section>
 
   <!-- ==========================================
@@ -419,6 +243,6 @@
   </aside>
 
   <!-- Script -->
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
